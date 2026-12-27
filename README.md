@@ -20,16 +20,16 @@ npm test
 
 ## Default configuration
 
-| Setting | Default |
-| --- | ---: |
-| Members | 40 |
-| Groups | 2 |
-| Months | 20 |
-| Current month | 1 |
-| Chit amount per group | ₹4,00,000 |
-| Interest rate | 1.5% |
-| Monthly payment per person | ₹20,000 |
-| Commission | ₹2,000 |
+| Setting                    |   Default |
+| -------------------------- | --------: |
+| Members                    |        40 |
+| Groups                     |         2 |
+| Months                     |        20 |
+| Current month              |         1 |
+| Chit amount per group      | ₹4,00,000 |
+| Interest rate              |      1.5% |
+| Monthly payment per person |   ₹20,000 |
+| Commission                 |    ₹2,000 |
 
 Change settings from **Admin**. Members must divide equally into groups, months must fit within the members-per-group starting-price calculation, and each record keeps the configuration snapshot used for its calculations.
 
@@ -55,4 +55,4 @@ The exporter creates five worksheets: Monthly History, Bidding Details, Kasuru C
 ## Data and backups
 
 Data is local to the current browser and device. Clearing browser storage removes it. Use **Export Excel** regularly for backup; exported files can be imported again. The data access code is isolated in `src/lib/storage.js` to make a later Firebase adapter straightforward.
-"# 25th-chit-" 
+"# 25th-chit-"

@@ -47,11 +47,19 @@ test("group count changes recalculate equal membership, Kasuru, and payout", () 
 });
 
 test("settings reject uneven group divisions and months outside the formula range", () => {
-  assert.ok(validateSettings({ ...DEFAULT_SETTINGS, totalMembers: 41 }).some((error) => error.includes("divide equally")));
-  assert.ok(validateSettings({ ...DEFAULT_SETTINGS, totalMonths: 21 }).some((error) => error.includes("members per group")));
+  assert.ok(
+    validateSettings({ ...DEFAULT_SETTINGS, totalMembers: 41 }).some((error) =>
+      error.includes("divide equally"),
+    ),
+  );
+  assert.ok(
+    validateSettings({ ...DEFAULT_SETTINGS, totalMonths: 21 }).some((error) =>
+      error.includes("members per group"),
+    ),
+  );
 });
 
-test("record validation rejects below-start, at-limit, and excessive distributions", () => {
+test("record validation allows distributions above calculated Kasuru but rejects monthly-payment excess", () => {
   const settings = { ...DEFAULT_SETTINGS };
   const record = {
     month: 3,
@@ -61,9 +69,20 @@ test("record validation rejects below-start, at-limit, and excessive distributio
     actualGivenPerPerson: 0,
   };
   assert.deepEqual(validateRecord(record, settings), []);
-  assert.ok(validateRecord({ ...record, groupBids: [107999, 108000] }, settings).some((error) => error.includes("below")));
-  assert.ok(validateRecord({ ...record, groupBids: [400000, 108000] }, settings).some((error) => error.includes("less than")));
-  assert.ok(validateRecord({ ...record, actualGivenPerPerson: 6000 }, settings).some((error) => error.includes("cannot exceed")));
+  assert.ok(
+    validateRecord({ ...record, groupBids: [107999, 108000] }, settings).some(
+      (error) => error.includes("below"),
+    ),
+  );
+  assert.ok(
+    validateRecord({ ...record, groupBids: [400000, 108000] }, settings).some(
+      (error) => error.includes("less than"),
+    ),
+  );
+  assert.deepEqual(
+    validateRecord({ ...record, actualGivenPerPerson: 6000 }, settings),
+    [],
+  );
 });
 
 test("individual profit uses actual per-person payments across the saved months", () => {

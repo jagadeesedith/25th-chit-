@@ -11,13 +11,24 @@ async function workbookFile(rows) {
   const buffer = await workbook.xlsx.writeBuffer();
   return {
     name: "monthly-records.xlsx",
-    arrayBuffer: async () => buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
+    arrayBuffer: async () =>
+      buffer.buffer.slice(
+        buffer.byteOffset,
+        buffer.byteOffset + buffer.byteLength,
+      ),
   };
 }
 
 test("Excel import derives per-person distribution from imported total and keeps original inputs", async () => {
   const file = await workbookFile([
-    ["Month", "Starting Price", "Group 1 Bid", "Group 2 Bid", "Commission", "Actual Kasuru distributed"],
+    [
+      "Month",
+      "Starting Price",
+      "Group 1 Bid",
+      "Group 2 Bid",
+      "Commission",
+      "Actual Kasuru distributed",
+    ],
     [3, 108000, 110000, 111000, 2000, 216000],
   ]);
   const [row] = await readImportFile(file, DEFAULT_SETTINGS, []);
@@ -30,15 +41,26 @@ test("Excel import derives per-person distribution from imported total and keeps
 
 test("Excel import reports invalid and repeated months before any rows are saved", async () => {
   const file = await workbookFile([
-    ["Month", "Starting Price", "Group 1 Bid", "Group 2 Bid", "Commission", "Actual Given / Person"],
+    [
+      "Month",
+      "Starting Price",
+      "Group 1 Bid",
+      "Group 2 Bid",
+      "Commission",
+      "Actual Given / Person",
+    ],
     [3, 108000, 110000, 111000, 2000, 5400],
     [3, 108000, 107000, 111000, 2000, 5400],
   ]);
   const rows = await readImportFile(file, DEFAULT_SETTINGS, [{ month: 3 }]);
   assert.equal(rows[0].duplicate, true);
   assert.equal(rows[0].errors.length, 0);
-  assert.ok(rows[1].errors.some((error) => error.includes("below the starting price")));
-  assert.ok(rows[1].errors.some((error) => error.includes("appears more than once")));
+  assert.ok(
+    rows[1].errors.some((error) => error.includes("below the starting price")),
+  );
+  assert.ok(
+    rows[1].errors.some((error) => error.includes("appears more than once")),
+  );
 });
 
 test("Excel export includes all five formatted worksheets and calculated values", async () => {
@@ -56,21 +78,30 @@ test("Excel export includes all five formatted worksheets and calculated values"
     payout: 324000,
     profit: 309400,
   });
-  assert.deepEqual(workbook.worksheets.map((sheet) => sheet.name), [
-    "Monthly History",
-    "Bidding Details",
-    "Kasuru Calculation",
-    "Individual Profit Calculation",
-    "Admin Settings",
-  ]);
+  assert.deepEqual(
+    workbook.worksheets.map((sheet) => sheet.name),
+    [
+      "Monthly History",
+      "Bidding Details",
+      "Kasuru Calculation",
+      "Individual Profit Calculation",
+      "Admin Settings",
+    ],
+  );
   const history = workbook.getWorksheet("Monthly History");
   assert.equal(history.getRow(2).getCell(6).value, 219000);
   assert.equal(history.getRow(2).getCell(11).value, 579000);
-  assert.equal(history.getRow(2).getCell(2).numFmt, '"₹"#,##0.00;[Red]-"₹"#,##0.00');
+  assert.equal(
+    history.getRow(2).getCell(2).numFmt,
+    '"₹"#,##0.00;[Red]-"₹"#,##0.00',
+  );
   assert.equal(history.views[0].ySplit, 1);
   const buffer = await workbook.xlsx.writeBuffer();
   const reloaded = new ExcelJS.Workbook();
   await reloaded.xlsx.load(buffer);
   assert.equal(reloaded.worksheets.length, 5);
-  assert.equal(reloaded.getWorksheet("Monthly History").getRow(2).getCell(6).value, 219000);
+  assert.equal(
+    reloaded.getWorksheet("Monthly History").getRow(2).getCell(6).value,
+    219000,
+  );
 });

@@ -11,7 +11,13 @@ export const DEFAULT_SETTINGS = {
 
 export const formatCurrency = (amount) => {
   const value = Number(amount);
-  if (amount === null || amount === undefined || amount === "" || !Number.isFinite(value)) return "—";
+  if (
+    amount === null ||
+    amount === undefined ||
+    amount === "" ||
+    !Number.isFinite(value)
+  )
+    return "—";
   return `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 };
 
@@ -29,7 +35,10 @@ export function validateSettings(settings) {
   ];
 
   integerFields.forEach(([key, label, min]) => {
-    if (!Number.isInteger(Number(settings[key])) || Number(settings[key]) < min) {
+    if (
+      !Number.isInteger(Number(settings[key])) ||
+      Number(settings[key]) < min
+    ) {
       errors.push(`${label} must be a whole number of at least ${min}.`);
     }
   });
@@ -44,7 +53,9 @@ export function validateSettings(settings) {
     errors.push("Current month cannot exceed total months.");
   }
   if (settings.totalMonths > membersPerGroup(settings)) {
-    errors.push("Total months cannot exceed members per group for the starting-price formula.");
+    errors.push(
+      "Total months cannot exceed members per group for the starting-price formula.",
+    );
   }
   if (
     Number.isFinite(Number(settings.groupAmount)) &&
@@ -57,7 +68,9 @@ export function validateSettings(settings) {
     Number(settings.totalMembers) > 0 &&
     calculateStartingPrice(settings, 1) >= Number(settings.groupAmount)
   ) {
-    errors.push("Month 1 starting price must be below the chit amount per group so bids can be placed.");
+    errors.push(
+      "Month 1 starting price must be below the chit amount per group so bids can be placed.",
+    );
   }
 
   [
@@ -67,27 +80,52 @@ export function validateSettings(settings) {
     ["commission", "Commission"],
   ].forEach(([key, label]) => {
     const value = Number(settings[key]);
-    if (!Number.isFinite(value) || value < 0 || (key === "groupAmount" && value === 0)) {
-      errors.push(`${label} must be ${key === "groupAmount" ? "greater than zero" : "zero or greater"}.`);
+    if (
+      !Number.isFinite(value) ||
+      value < 0 ||
+      (key === "groupAmount" && value === 0)
+    ) {
+      errors.push(
+        `${label} must be ${key === "groupAmount" ? "greater than zero" : "zero or greater"}.`,
+      );
     }
   });
   return errors;
 }
 
-export function calculateStartingPrice(settings, month = settings.currentMonth) {
-  const perMemberInterest = settings.groupAmount * (settings.interestRate / 100);
+export function calculateStartingPrice(
+  settings,
+  month = settings.currentMonth,
+) {
+  const perMemberInterest =
+    settings.groupAmount * (settings.interestRate / 100);
   return (membersPerGroup(settings) - (Number(month) - 1)) * perMemberInterest;
 }
 
-export function validateBids({ startingPrice, groupBids, group1Bid, group2Bid, groupAmount }) {
+export function validateBids({
+  startingPrice,
+  groupBids,
+  group1Bid,
+  group2Bid,
+  groupAmount,
+}) {
   const errors = [];
   const bids = groupBids || [group1Bid, group2Bid];
   bids.forEach((value, index) => {
     const label = `Group ${index + 1}`;
     const bid = Number(value);
-    if (!Number.isFinite(bid) || bid < 0) errors.push(`${label} bid cannot be negative or empty.`);
-    else if (bid < startingPrice) errors.push(`${label} bid cannot be below the starting price.`);
-    else if (bid >= groupAmount) errors.push(`${label} bid must be less than the group chit amount.`);
+    if (
+      value === null ||
+      value === undefined ||
+      value === "" ||
+      !Number.isFinite(bid) ||
+      bid < 0
+    )
+      errors.push(`${label} bid cannot be negative or empty.`);
+    else if (bid < startingPrice)
+      errors.push(`${label} bid cannot be below the starting price.`);
+    else if (bid >= groupAmount)
+      errors.push(`${label} bid must be less than the group chit amount.`);
   });
   return errors;
 }
@@ -100,7 +138,9 @@ export function deriveRecord(record, fallbackSettings = DEFAULT_SETTINGS) {
   const kasuruPerPerson = totalKasuru / snapshot.totalMembers;
   const actualGivenPerPerson = Number(record.actualGivenPerPerson ?? 0);
   const totalDistributed = actualGivenPerPerson * snapshot.totalMembers;
-  const groupPayouts = groupBids.map((bid) => snapshot.groupAmount - Number(bid));
+  const groupPayouts = groupBids.map(
+    (bid) => snapshot.groupAmount - Number(bid),
+  );
 
   return {
     totalKasuru,
@@ -121,13 +161,24 @@ export function deriveRecord(record, fallbackSettings = DEFAULT_SETTINGS) {
   };
 }
 
-export function calculateIndividualProfit(history, payout, settings = DEFAULT_SETTINGS) {
+export function calculateIndividualProfit(
+  history,
+  payout,
+  settings = DEFAULT_SETTINGS,
+) {
   const totalPaid = history.reduce(
-    (total, record) => total + deriveRecord(record, settings).monthlyPaymentPerPerson,
+    (total, record) =>
+      total + deriveRecord(record, settings).monthlyPaymentPerPerson,
     0,
   );
   const payoutValue = Number(payout);
-  if (payout === "" || payout === null || payout === undefined || !Number.isFinite(payoutValue) || payoutValue < 0) {
+  if (
+    payout === "" ||
+    payout === null ||
+    payout === undefined ||
+    !Number.isFinite(payoutValue) ||
+    payoutValue < 0
+  ) {
     return { totalPaid, payout: null, profit: null };
   }
   return { totalPaid, payout: payoutValue, profit: payoutValue - totalPaid };
@@ -137,7 +188,9 @@ export function validateRecord(record, settings = DEFAULT_SETTINGS) {
   const errors = [];
   const month = Number(record.month);
   if (!Number.isInteger(month) || month < 1 || month > settings.totalMonths) {
-    errors.push(`Month must be a whole number between 1 and ${settings.totalMonths}.`);
+    errors.push(
+      `Month must be a whole number between 1 and ${settings.totalMonths}.`,
+    );
   }
   const startingPrice = Number(record.startingPrice);
   if (!Number.isFinite(startingPrice) || startingPrice < 0) {
@@ -157,11 +210,28 @@ export function validateRecord(record, settings = DEFAULT_SETTINGS) {
   }
   const commission = Number(record.commission);
   const actualGiven = Number(record.actualGivenPerPerson);
-  if (!Number.isFinite(commission) || commission < 0) errors.push("Commission must be zero or greater.");
+  if (!Number.isFinite(commission) || commission < 0)
+    errors.push("Commission must be zero or greater.");
   if (!Number.isFinite(actualGiven) || actualGiven < 0) {
     errors.push("Actual amount given per person must be zero or greater.");
   }
+  const stats = deriveRecord(record, settings);
+  if (commission > stats.bidTotal)
+    errors.push("Commission cannot exceed combined bids.");
+  if (actualGiven > settings.monthlyPayment)
+    errors.push("Actual distribution cannot exceed monthly payment.");
   return errors;
+}
+
+export function calculateKasuruBalance(
+  history,
+  settings = DEFAULT_SETTINGS
+) {
+  return history.reduce(
+    (total, record) =>
+      total + deriveRecord(record, settings).remainingKasuru,
+    0
+  );
 }
 
 export function nextUnrecordedMonth(history, totalMonths) {

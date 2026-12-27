@@ -37,6 +37,8 @@ export function saveAppData(data) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch (error) {
     console.error("Could not save ChitFlow data to local storage.", error);
-    throw new Error("Your browser could not save the latest changes. Check available storage.");
+    throw new Error(
+      "Your browser could not save the latest changes. Check available storage.",
+    );
   }
 }
