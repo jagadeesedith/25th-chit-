@@ -467,7 +467,9 @@ export default function App() {
                     <h3>Actual amount given per person</h3>
                     <p>The amount is not rounded automatically. Enter the amount you decide to distribute.</p>
                   </div>
-                  <label className="amount-input"><span>Actual given / person</span><div><span>₹</span><input type="number" min="0" max={draftStats.kasuruPerPerson} step="0.01" value={data.actualInput} onChange={(event) => update({ actualInput: event.target.value })} placeholder="Enter amount" /></div></label>
+                  <label className="amount-input"><span>Actual given / person</span><div><span>₹</span><input 
+type="number" min="0" step="0.01" value={data.actualInput} onChange={(event) => 
+update({ actualInput: event.target.value })} placeholder="Enter amount" /></div></label>
                 </div>
                 {data.actualInput !== "" && (
                   <DistributionResults amount={Number(data.actualInput)} stats={draftStats} settings={draftSettings} />
@@ -595,17 +597,17 @@ function BreakRow({ label, value, negative = false, total = false }) {
 }
 
 function DistributionResults({ amount, stats, settings }) {
-  const isValid = Number.isFinite(amount) && amount >= 0 && amount <= stats.kasuruPerPerson;
+  const isValid = Number.isFinite(amount) && amount >= 0;
   const distributed = isValid ? amount * settings.totalMembers : 0;
   const remaining = isValid ? stats.totalKasuru - distributed : 0;
-  return (
-    <div className={`result-strip${isValid ? "" : " invalid"}`}>
-      <div><span>Total distributed</span><strong>{money(distributed)}</strong></div>
-      <div><span>Remaining Kasuru · total</span><strong>{money(remaining)}</strong></div>
-      <div><span>Monthly payment / person</span><strong>{money(settings.monthlyPayment - (Number.isFinite(amount) ? amount : 0))}</strong></div>
-      {!isValid && <p>Actual amount must be between ₹0 and {money(stats.kasuruPerPerson)} per person.</p>}
-    </div>
-  );
+    return (
+      <div className={`result-strip${isValid ? "" : " invalid"}`}>
+        <div><span>Total distributed</span><strong>{money(distributed)}</strong></div>
+        <div><span>Remaining Kasuru · total</span><strong>{money(remaining)}</strong></div>
+        <div><span>Monthly payment / person</span><strong>{money(settings.monthlyPayment - (Number.isFinite(amount) ? 
+amount : 0))}</strong></div>
+      </div>
+    );
 }
 
 function Stat({ icon, label, value, note }) {

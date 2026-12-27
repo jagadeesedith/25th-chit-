@@ -160,13 +160,6 @@ export function validateRecord(record, settings = DEFAULT_SETTINGS) {
   if (!Number.isFinite(commission) || commission < 0) errors.push("Commission must be zero or greater.");
   if (!Number.isFinite(actualGiven) || actualGiven < 0) {
     errors.push("Actual amount given per person must be zero or greater.");
-  } else {
-    const allBids = record.groupBids || [record.group1Bid, record.group2Bid];
-    const calculatedPerPerson =
-      (allBids.reduce((sum, bid) => sum + Number(bid), 0) - commission) / settings.totalMembers;
-    if (actualGiven > calculatedPerPerson) {
-      errors.push("Actual distribution per person cannot exceed calculated Kasuru per person.");
-    }
   }
   return errors;
 }
